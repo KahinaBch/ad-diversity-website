@@ -125,7 +125,8 @@ export const REGIONS: RegionDef[] = [
     countries: [
       "Ghana", "Nigeria", "Uganda", "Tanzania", "Kenya", "Ethiopia", "Rwanda", "Cameroon",
       "Senegal", "South Africa", "Egypt", "Morocco", "Tunisia", "Zambia", "Zimbabwe", "Malawi",
-      "Botswana", "Mozambique",
+      "Botswana", "Mozambique", "Central African Republic", "Congo", "Republic of Congo",
+      "Republic of the Congo", "Democratic Republic of Congo", "Democratic Republic of the Congo",
     ],
   },
   {
