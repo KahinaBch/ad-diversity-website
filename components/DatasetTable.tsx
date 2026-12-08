@@ -396,6 +396,7 @@ export default function DatasetTable({ selectedIds, onSelectionChange, onDataLoa
             {filtered.map((d) => {
               const divLevel = diversityLevel(d);
               const verified = d.curation_status?.toLowerCase() === "verified";
+              const toVerify = d.curation_status?.toLowerCase() === "to be further verified";
               return (
                 <Fragment key={d.id}>
                   <tr onClick={() => setExpanded(expanded === d.id ? null : d.id)} className="cursor-pointer">
@@ -416,6 +417,9 @@ export default function DatasetTable({ selectedIds, onSelectionChange, onDataLoa
                         {d.name}
                         {verified && (
                           <span title={`Verified${d.curated_on ? ` on ${d.curated_on}` : ""}`} className="text-xs" style={{ color: "#22c55e" }}>✓</span>
+                        )}
+                        {toVerify && (
+                          <span title={`To be further verified${d.curated_on ? ` (added ${d.curated_on})` : ""}`} className="text-xs" style={{ color: "#eab308" }}>◐</span>
                         )}
                       </div>
                       <div className="text-gray-500 text-xs mt-0.5 max-w-xs truncate">{d.full_name}</div>
@@ -562,7 +566,9 @@ export default function DatasetTable({ selectedIds, onSelectionChange, onDataLoa
                           <p className="text-gray-600">
                             {verified
                               ? `✓ Entry verified${d.curated_by ? ` by ${d.curated_by}` : ""}${d.curated_on ? ` on ${d.curated_on}` : ""}.`
-                              : "This entry has not been curated yet."}
+                              : toVerify
+                                ? `◐ Entry added${d.curated_by ? ` by ${d.curated_by}` : ""}${d.curated_on ? ` on ${d.curated_on}` : ""}; to be further verified.`
+                                : "This entry has not been curated yet."}
                           </p>
                         </div>
                       </td>
@@ -580,7 +586,7 @@ export default function DatasetTable({ selectedIds, onSelectionChange, onDataLoa
       )}
 
       <p className="text-xs text-gray-600 mt-3">
-        Click any row for access details, request links and notes. ✓ = verified entry.{" "}
+        Click any row for access details, request links and notes. ✓ = verified entry · ◐ = to be further verified.{" "}
         <a href="https://github.com/KahinaBch/ad-dataset-catalogue" target="_blank" rel="noopener noreferrer"
           className="text-violet-500 underline">
           Contribute a missing dataset via GitHub PR
