@@ -4,21 +4,25 @@
 const PLOTS_BASE =
   "https://raw.githubusercontent.com/KahinaBch/ad-reproducibility-audit/main/plots/2025";
 
+// 2025 results after the December 2026 method revision (whole-word keywords,
+// evidence-based sharing rules, dataset search terms, reference lists excluded).
+// Code/data sharing are automatic candidates still awaiting manual curation (Step 5).
 const results2025 = {
   pdfs: 913,
-  openScienceMatch: { n: 810, pct: 88.7 },
+  openScienceMatch: { n: 441, pct: 48.3 },
   repoLinks: { n: 86, pct: 9.4, github: 80 },
   sexKeywords: { n: 233, pct: 25.5, mainFocus: 37, consideration: 196 },
-  datasetMentions: { n: 482, pct: 52.8 },
+  datasetMentions: { n: 402, pct: 44.0 },
   countryExtracted: { n: 905, pct: 99.1 },
-  codeSharing: { n: 809, pct: 88.6 },
-  dataSharing: { n: 27, pct: 3.0 },
+  codeSharing: { n: 127, pct: 13.9 },
+  dataSharing: { n: 21, pct: 2.3 },
+  sharingCandidates: 134,
   topDatasets: [
-    { name: "ADNI", n: 175 },
+    { name: "ADNI", n: 153 },
     { name: "NACC", n: 136 },
-    { name: "UK Biobank", n: 92 },
-    { name: "MAPT", n: 72 },
-    { name: "A4 Study", n: 41 },
+    { name: "UK Biobank", n: 34 },
+    { name: "ROSMAP", n: 33 },
+    { name: "WRAP", n: 32 },
   ],
   platforms: [
     { name: "GitHub", n: 80 },
@@ -26,6 +30,19 @@ const results2025 = {
     { name: "Zenodo", n: 2 },
   ],
 };
+
+const curationNotice =
+  `The code and data sharing results need further curation: they are automatic candidates (${results2025.sharingCandidates} papers with a repository link, an explicit code statement or a data-repository name) that have not yet been confirmed by manual review, so they may still change.`;
+
+function CurationNotice() {
+  return (
+    <div className="rounded-xl p-4 border mb-4 flex gap-3 text-xs leading-relaxed"
+      style={{ borderColor: "rgba(234,179,8,0.35)", background: "rgba(234,179,8,0.06)" }}>
+      <span className="text-yellow-400 shrink-0">⚠</span>
+      <p className="text-gray-300"><strong className="text-yellow-300">Further curation needed. </strong>{curationNotice}</p>
+    </div>
+  );
+}
 
 // ── Pipeline steps ────────────────────────────────────────────────────────────
 const pipelineSteps = [
@@ -43,8 +60,8 @@ const pipelineSteps = [
   {
     step: "3", color: "#BE185D",
     title: "Open-science keyword scan",
-    desc: "Each PDF is scanned for platform names (github, osf, zenodo, dryad, figshare), sharing statements (code available, data available, openly available), and tool indicators (jupyter, notebook, open source). Repository links are extracted where present.",
-    note: "Hypothesis (Pillar 3): if sharing practices are improving, rates should increase over time. 2025: 88.7% keyword match, but only 9.4% contain an actual repository link.",  },
+    desc: "Each PDF is scanned, as whole words, for platform names (GitHub, GitLab, Bitbucket, OSF, Zenodo), code statements (code available, code availability, source code, open source) and reproducibility vocabulary (reproducible, workflow, pipeline, script, repository). Repository links are extracted where present. Only a repository link, an explicit code statement or a data-repository name marks a paper as a sharing candidate; generic method words do not.",
+    note: `Hypothesis (Pillar 3): if sharing practices are improving, rates should increase over time. 2025: ${results2025.openScienceMatch.pct}% keyword match, but only ${results2025.repoLinks.pct}% contain an actual repository link.`,  },
   {
     step: "4", color: "#0E7490",
     title: "Sex-specific keyword scan (NOVEL)",
@@ -53,14 +70,14 @@ const pipelineSteps = [
   {
     step: "4b", color: "#0E7490",
     title: "Dataset mention scan",
-    desc: "PDF text is scanned for names from the AD Dataset Catalogue, identifying which datasets, and therefore which populations, are most cited in published AD research.",
+    desc: "PDF text is scanned for the datasets of the AD Dataset Catalogue, by acronym (case-sensitive) and full name, identifying which datasets, and therefore which populations, are most used in published AD research. Reference lists are excluded, and ambiguous names (e.g. MAPT, also a tau gene; SAS, also a statistics software) are searched by their full names only.",
     note: "Hypothesis (Pillar 1): a small number of North American/European cohorts (ADNI, NACC, UK Biobank) will dominate dataset citations, reflecting the geographic concentration of AD research.",
   },
   {
     step: "5", color: "#BE185D",
     title: "Manual curation",
     desc: "Human validation of every keyword match: is this a genuine sharing statement or a false positive? Does the linked repository actually contain the code/data described? Validates False Positive?, Shared code?, Shared data? columns.",
-    note: "Critical: automated detection cannot distinguish 'available upon request' (not open) from 'code at github.com/...' (genuinely open).",
+    note: `Critical: automated detection cannot distinguish 'available upon request' (not open) from 'code at github.com/...' (genuinely open). 2025: the ${results2025.sharingCandidates} sharing candidates are listed for review; manual curation is still in progress.`,
   },
   {
     step: "5b", color: "#7C3AED",
@@ -97,7 +114,7 @@ const pillars = [
       {
         file: "fig12_dataset_proportions_all_papers.png",
         title: "Dataset Citations: Which Populations Are Actually Studied?",
-        finding: `${results2025.datasetMentions.n} of 913 papers (${results2025.datasetMentions.pct}%) cited at least one known dataset. The most frequently cited: ADNI (${results2025.topDatasets[0].n} papers, ${((results2025.topDatasets[0].n/results2025.pdfs)*100).toFixed(1)}%); NACC (${results2025.topDatasets[1].n}, ${((results2025.topDatasets[1].n/results2025.pdfs)*100).toFixed(1)}%); UK Biobank (${results2025.topDatasets[2].n}, ${((results2025.topDatasets[2].n/results2025.pdfs)*100).toFixed(1)}%). Bars are colour-coded by dataset geographic origin.`,
+        finding: `${results2025.datasetMentions.n} of 913 papers (${results2025.datasetMentions.pct}%) mentioned at least one known dataset outside their reference list. The most frequently mentioned: ADNI (${results2025.topDatasets[0].n} papers, ${((results2025.topDatasets[0].n/results2025.pdfs)*100).toFixed(1)}%); NACC (${results2025.topDatasets[1].n}, ${((results2025.topDatasets[1].n/results2025.pdfs)*100).toFixed(1)}%); UK Biobank (${results2025.topDatasets[2].n}, ${((results2025.topDatasets[2].n/results2025.pdfs)*100).toFixed(1)}%). Bars are colour-coded by dataset geographic origin.`,
         relevance: "Dataset citations are a direct proxy for which populations are studied. A concentration in a handful of North American/European cohorts means that the findings published in the field's flagship journal overwhelmingly reflect a narrow slice of the world's at-risk population, limiting both scientific generalisability and equity in how results are applied globally.",
       },
     ],
@@ -152,6 +169,8 @@ const pillars = [
 const limitations = [
   { title: "Single journal", desc: "Results describe Alzheimer's & Dementia only and cannot be generalised to the broader AD literature, other dementia journals, or preprints." },
   { title: "Keyword sensitivity", desc: "Papers sharing code without expected terminology will be missed (false negatives). Papers mentioning sharing without doing it will be flagged (false positives), addressed by manual curation." },
+  { title: "Sharing results not yet curated", desc: curationNotice },
+  { title: "Dataset mentions", desc: "Datasets are detected by acronym and full name in the text before the reference list. A mention does not always mean the dataset was analysed, and datasets described under other names can be missed." },
   { title: "Sex keywords are proxies", desc: "Detecting 'sex differences' flags intent, not quality. A paper may mention sex as a demographic variable without stratifying results." },
   { title: "PDF access", desc: "PDFs must be downloaded manually due to copyright. This limits automation for researchers without institutional access." },
   { title: "Country attribution", desc: "Country is assigned to the first author's affiliation. A US-based researcher studying an African cohort is attributed to the USA, not to the population studied." },
@@ -266,16 +285,18 @@ export default function OriginalResearch() {
           <em>Alzheimer&apos;s & Dementia</em> (Wiley, ISSN: 1552-5260) · 913 papers manually downloaded and screened
         </p>
 
+        <CurationNotice />
+
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
           {[
-            { label: "PDFs analysed", value: "913", sub: "manually downloaded", color: "#7C3AED" },
-            { label: "Code sharing", value: "88.6%", sub: "keyword match", color: "#BE185D", note: "but only 9.4% with a real repo link" },
-            { label: "Data sharing", value: "3.0%", sub: "27 / 913 papers", detail: "(openly accessible datasets)", color: "#BE185D" },
-            { label: "Sex-specific keywords", value: "25.5%", sub: "233 papers", color: "#0E7490" },
-            { label: "Sex-aware main focus", value: "4.1%", sub: "37 papers (keyword in title)", color: "#0E7490" },
-            { label: "Dataset mentions", value: "52.8%", sub: "482 papers cite ≥1 dataset", detail: "(datasets defined in Part II catalogue)", color: "#1E3A8A" },
-            { label: "Repo links extracted", value: "9.4%", sub: "86 papers (80 GitHub)", color: "#7C3AED" },
-            { label: "Country extracted", value: "99.1%", sub: "905 / 913 papers", color: "#1E3A8A" },
+            { label: "PDFs analysed", value: `${results2025.pdfs}`, sub: "manually downloaded", color: "#7C3AED" },
+            { label: "Code sharing", value: `${results2025.codeSharing.pct}%`, sub: `${results2025.codeSharing.n} / ${results2025.pdfs} papers`, detail: "(candidates, to be curated)", color: "#BE185D", note: `only ${results2025.repoLinks.pct}% with a real repo link` },
+            { label: "Data sharing", value: `${results2025.dataSharing.pct}%`, sub: `${results2025.dataSharing.n} / ${results2025.pdfs} papers`, detail: "(candidates, to be curated)", color: "#BE185D" },
+            { label: "Sex-specific keywords", value: `${results2025.sexKeywords.pct}%`, sub: `${results2025.sexKeywords.n} papers`, color: "#0E7490" },
+            { label: "Sex-aware main focus", value: `${((results2025.sexKeywords.mainFocus / results2025.pdfs) * 100).toFixed(1)}%`, sub: `${results2025.sexKeywords.mainFocus} papers (keyword in title)`, color: "#0E7490" },
+            { label: "Dataset mentions", value: `${results2025.datasetMentions.pct}%`, sub: `${results2025.datasetMentions.n} papers mention ≥1 dataset`, detail: "(Part II catalogue; reference lists excluded)", color: "#1E3A8A" },
+            { label: "Repo links extracted", value: `${results2025.repoLinks.pct}%`, sub: `${results2025.repoLinks.n} papers (${results2025.repoLinks.github} GitHub)`, color: "#7C3AED" },
+            { label: "Country extracted", value: `${results2025.countryExtracted.pct}%`, sub: `${results2025.countryExtracted.n} / ${results2025.pdfs} papers`, color: "#1E3A8A" },
           ].map((s) => (
             <div key={s.label} className="glass-card rounded-xl p-4 border text-center" style={{ borderColor: s.color + "25" }}>
               <div className="text-2xl font-extrabold mb-0.5" style={{ color: s.color }}>{s.value}</div>
@@ -291,7 +312,7 @@ export default function OriginalResearch() {
         <div className="glass-card rounded-xl p-5 border mb-4" style={{ borderColor: "rgba(124,58,237,0.2)" }}>
           <p className="text-xs font-semibold text-violet-300 mb-3">Repository hosting platforms (from extracted links)</p>
           <div className="flex gap-6">
-            {[{ name: "GitHub", n: 80 }, { name: "OSF", n: 4 }, { name: "Zenodo", n: 2 }].map((p) => (
+            {results2025.platforms.map((p) => (
               <div key={p.name} className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full" style={{ background: "#7C3AED" }} />
                 <span className="text-sm font-bold text-violet-200">{p.name}</span>
@@ -303,23 +324,17 @@ export default function OriginalResearch() {
 
         {/* Top datasets */}
         <div className="glass-card rounded-xl p-5 border" style={{ borderColor: "rgba(30,58,138,0.2)" }}>
-          <p className="text-xs font-semibold text-blue-300 mb-3">Most frequently cited datasets</p>
+          <p className="text-xs font-semibold text-blue-300 mb-3">Most frequently mentioned datasets</p>
           <div className="space-y-2">
-            {[
-              { name: "ADNI", n: 175 },
-              { name: "NACC", n: 136 },
-              { name: "UK Biobank", n: 92 },
-              { name: "MAPT", n: 72 },
-              { name: "A4 Study", n: 41 },
-            ].map((d, i) => (
+            {results2025.topDatasets.map((d, i) => (
               <div key={d.name} className="flex items-center gap-3">
                 <div className="text-xs text-gray-600 w-4 text-right">{i + 1}.</div>
                 <div className="text-xs font-semibold text-gray-300 w-24">{d.name}</div>
                 <div className="flex-1 bg-gray-900 rounded-full h-1.5">
-                  <div className="h-1.5 rounded-full" style={{ width: `${(d.n / 175) * 100}%`, background: "#1E3A8A" }} />
+                  <div className="h-1.5 rounded-full" style={{ width: `${(d.n / results2025.topDatasets[0].n) * 100}%`, background: "#1E3A8A" }} />
                 </div>
                 <div className="text-xs text-gray-400 w-28 text-right">
-                  {d.n} papers ({((d.n / 913) * 100).toFixed(1)}%)
+                  {d.n} papers ({((d.n / results2025.pdfs) * 100).toFixed(1)}%)
                 </div>
               </div>
             ))}
@@ -334,7 +349,7 @@ export default function OriginalResearch() {
         <h2 className="text-lg font-bold text-gray-200 mb-4">Three Sub-Repositories</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
-            { n: "01", title: "Dataset Catalogue", desc: "31 AD datasets documented — the reference used for dataset mention scanning in Sub-repo 03.", color: "#7C3AED", repo: "ad-dataset-catalogue", link: "https://github.com/KahinaBch/ad-dataset-catalogue" },
+            { n: "01", title: "Dataset Catalogue", desc: "72 AD datasets documented (51 verified) — the reference used for dataset mention scanning in Sub-repo 03.", color: "#7C3AED", repo: "ad-dataset-catalogue", link: "https://github.com/KahinaBch/ad-dataset-catalogue" },
             { n: "02", title: "Atlases & Harmonisation", desc: "Neuroimaging atlases and harmonisation pipelines enabling multi-site pooling across diverse populations.", color: "#BE185D", repo: "ad-atlases-harmonisation", link: "https://github.com/KahinaBch/ad-atlases-harmonisation", pending: true },
             { n: "03", title: "Reproducibility Audit", desc: "913 papers screened across all three pillars. Complete 2025 pipeline run with results and figures.", color: "#1E3A8A", repo: "ad-reproducibility-audit", link: "https://github.com/KahinaBch/ad-reproducibility-audit" },
           ].map((r) => (
@@ -422,14 +437,15 @@ export default function OriginalResearch() {
               {/* Pillar III key stats (no external figures) */}
               {pillar.keyStats && (
                 <div>
+                  <CurationNotice />
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
                     {[
-                      { label: "Keyword match", value: "88.7%", sub: "810 / 913 papers", note: "open-science terms found", color: "#7C3AED" },
-                      { label: "Actual repo link", value: "9.4%", sub: "86 / 913 papers", note: "genuine open code/data", color: "#BE185D" },
-                      { label: "Data sharing", value: "3.0%", sub: "27 / 913 papers", note: "data openly deposited", color: "#BE185D" },
-                      { label: "GitHub", value: "80", sub: "links extracted", note: "dominant platform", color: "#7C3AED" },
-                      { label: "OSF", value: "4", sub: "links extracted", note: "", color: "#1E3A8A" },
-                      { label: "Zenodo", value: "2", sub: "links extracted", note: "", color: "#1E3A8A" },
+                      { label: "Keyword match", value: `${results2025.openScienceMatch.pct}%`, sub: `${results2025.openScienceMatch.n} / ${results2025.pdfs} papers`, note: "open-science terms found", color: "#7C3AED" },
+                      { label: "Actual repo link", value: `${results2025.repoLinks.pct}%`, sub: `${results2025.repoLinks.n} / ${results2025.pdfs} papers`, note: "repository link in the paper", color: "#BE185D" },
+                      { label: "Data sharing", value: `${results2025.dataSharing.pct}%`, sub: `${results2025.dataSharing.n} / ${results2025.pdfs} papers`, note: "candidates, to be curated", color: "#BE185D" },
+                      ...results2025.platforms.map((p, i) => ({
+                        label: p.name, value: `${p.n}`, sub: "links extracted", note: i === 0 ? "dominant platform" : "", color: i === 0 ? "#7C3AED" : "#1E3A8A",
+                      })),
                     ].map((s) => (
                       <div key={s.label} className="glass-card rounded-xl p-4 border text-center" style={{ borderColor: s.color + "25" }}>
                         <div className="text-2xl font-extrabold mb-0.5" style={{ color: s.color }}>{s.value}</div>
@@ -441,7 +457,7 @@ export default function OriginalResearch() {
                   </div>
                   <div className="glass-card rounded-xl p-5 border" style={{ borderColor: "rgba(124,58,237,0.2)" }}>
                     <p className="text-xs text-gray-400 leading-relaxed">
-                      <strong className="text-gray-200">Key finding:</strong> The gap between 88.7% keyword match and 9.4% genuine repository links is the core result of Pillar III. It reveals that the majority of open-science language in the AD literature is not backed by accessible repositories, distinguishing between the rhetoric of open science and its practice. 
+                      <strong className="text-gray-200">Key finding:</strong> The gap between {results2025.openScienceMatch.pct}% keyword match and {results2025.repoLinks.pct}% repository links is the core result of Pillar III. Nearly half of the papers use open-science vocabulary, but fewer than one in ten points to an accessible repository, distinguishing between the rhetoric of open science and its practice.
                     </p>
                   </div>
                 </div>
