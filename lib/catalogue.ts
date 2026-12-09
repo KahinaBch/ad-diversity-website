@@ -142,6 +142,12 @@ const REGION_BY_COUNTRY = new Map(
   REGIONS.flatMap((r) => r.countries.map((c) => [c.toLowerCase(), r] as const)),
 );
 
+/** Regions a dataset recruits from (from its `origin` countries), in REGIONS order. */
+export function regionsOf(d: Pick<Dataset, "origin">): RegionDef[] {
+  const ids = new Set(d.origin.map((c) => REGION_BY_COUNTRY.get(c.trim().toLowerCase())?.id).filter(Boolean));
+  return REGIONS.filter((r) => ids.has(r.id));
+}
+
 export interface RegionSummary extends RegionDef {
   datasets: Dataset[];
 }

@@ -1,8 +1,11 @@
 "use client";
 
-// Figures served directly from the ad-reproducibility-audit GitHub repo
-const PLOTS_BASE =
-  "https://raw.githubusercontent.com/KahinaBch/ad-reproducibility-audit/main/plots/2025";
+import CohortMentionsMap from "@/components/CohortMentionsMap";
+
+// Figures and logs served directly from the ad-reproducibility-audit GitHub repo
+const AUDIT_RAW = "https://raw.githubusercontent.com/KahinaBch/ad-reproducibility-audit/main";
+const PLOTS_BASE = `${AUDIT_RAW}/plots/2025`;
+const DATASET_LOG_URL = `${AUDIT_RAW}/workbooks/2025/dataset_scan_log.csv`;
 
 // 2025 results after the December 2026 method revision (whole-word keywords,
 // evidence-based sharing rules, dataset search terms, reference lists excluded).
@@ -110,6 +113,7 @@ const pillars = [
     title: "Who is studied?",
     subtitle: "Geographic & Ethnic Diversity",
     framing: "The first dimension asks a deceptively simple question: which populations does published AD research actually examine? If the field reflected the global distribution of the dementia burden, dataset citations would show a broad spread across world regions. Instead, we find that a small number of well-funded North American and European cohorts dominate the citation record, while regions facing the fastest-growing burden remain marginal.",
+    cohortMap: true,
     figures: [
       {
         file: "fig12_dataset_proportions_all_papers.png",
@@ -433,6 +437,19 @@ export default function OriginalResearch() {
                 style={{ borderLeftColor: pillar.color, background: pillar.color + "08" }}>
                 {pillar.framing}
               </div>
+
+              {/* Pillar I: where the studied cohorts come from */}
+              {pillar.cohortMap && (
+                <div className="mb-5">
+                  <div className="text-sm font-semibold text-gray-200 mb-1">Where do the studied cohorts come from?</div>
+                  <p className="text-xs text-gray-500 mb-3 leading-relaxed">
+                    Each cohort mentioned in the {results2025.pdfs} audited papers is placed at its region of recruitment.
+                    Bubble size is proportional to the number of papers studying cohorts from that region.
+                    Click a bubble or region card to see which cohorts are used and how often.
+                  </p>
+                  <CohortMentionsMap logUrl={DATASET_LOG_URL} year={2025} />
+                </div>
+              )}
 
               {/* Pillar III key stats (no external figures) */}
               {pillar.keyStats && (
